@@ -330,11 +330,22 @@ settings are inside the database backup / repo-tracked example.
 
 ## 9. Legacy / new switchover
 
+**Whole-system choice (user, 2026-12-08 review):** there are exactly two modes, **Node-RED** or
+**new system**. Each runs its own backend *and* its own interface, and only one runs at a time. No
+mixed modes: the Node-RED dashboard is never pointed at the new backend, and the new GUI never runs
+against Node-RED. So there is no compatibility layer (no legacy MQTT command topics, no
+Node-RED-shaped API) to build or maintain.
+
 - systemd units `brew-iod.service` and `brewd.service` declare **`Conflicts=nodered.service`**
   (and vice versa via a drop-in for `nodered.service`), so starting one stops the other.
 - Helper `brewery-mode legacy|new`: stops the running side, drives **all outputs off** (GPIO and
   FreeWave), starts the other side, and makes the choice persistent across reboots.
 - `brew-iod` refuses to start if a Node-RED process is running (belt and braces).
+- The new GUI is served by `brewd`, so stopping the new system also takes its interface down;
+  likewise the Node-RED dashboard goes away with Node-RED. A small static page served by whichever
+  side is running shows the current mode, so a bookmarked URL for the other side doesn't look like a crash.
+- The only time both are up is the phase 1 bring-up check: `brew-iod` in **read-only** mode
+  (no outputs, no GUI) beside Node-RED, to compare readings. That is a test step, not a supported mode.
 - Node-RED and its files are left untouched; the flows are kept in the repo under
   `legacy/node-red/` for reference.
 - Data: recipes are not imported (decided, §0.6). Inventory starts fresh (decided; legacy `inventory.json`
@@ -402,3 +413,4 @@ never auto-restart heaters · hardware watchdog + FreeWave comm-timeout defaults
 storage · one `site.json` hardware map · CivetWeb HTTP/WebSocket · Preact+htm+uPlot GUI without a
 build step · native build with vendored libraries · simulation with accelerated time · 1 s batch
 logging (legacy 10 s) · no control of brewery outputs over MQTT initially.
+Switchover is whole-system: Node-RED (flows + dashboard) **or** the new system (daemons + GUI), never mixed (§9).

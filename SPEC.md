@@ -869,7 +869,9 @@ Answered:
   **Heater-effectiveness check:** the wall E-stop (and a failed element/SSR) removes heat without
   the controller knowing, so warn when a heater has been on hard for a while with no temperature
   rise, and pause the dependent timers rather than counting a rest/boil that is not happening.
-- Switching between legacy and new system so both can never drive outputs.
+- Switching between legacy and new system so both can never drive outputs. **Decided (2026-12-08):**
+  whole-system choice – Node-RED (with its dashboard) or the new system (with its GUI), one at a
+  time; the Node-RED interface is not supported on the new backend (ARCHITECTURE §9).
 - Stage precondition checks for "jump to stage".
 - "Temperature has levelled off" detector shared by boil detection and chill stall (legacy defaults:
   < 2 °F over 2 min; < 0.1 °F over 1 min).
