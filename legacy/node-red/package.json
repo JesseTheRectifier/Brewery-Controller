@@ -1,0 +1,14 @@
+{
+  "name": "node-red-project",
+  "description": "initially created for you by Node-RED 2.2.2 ",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "node-red-contrib-i2c": "~0.9.0",
+    "node-red-contrib-modbus": "~5.21.2",
+    "node-red-contrib-pid": "~1.1.7",
+    "node-red-dashboard": "~3.1.7",
+    "node-red-node-email": "~1.15.1",
+    "node-red-node-pi-gpio": "~2.0.1"
+  }
+}
