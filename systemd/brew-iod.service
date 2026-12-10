@@ -1,0 +1,16 @@
+[Unit]
+Description=Brewery I/O and safety daemon (new system)
+Documentation=https://github.com/JesseTheRectifier/Brewery-Controller
+# Whole-system switchover (ARCHITECTURE 9): never together with Node-RED.
+Conflicts=nodered.service
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/brew-iod
+Restart=always
+RestartSec=1
+RuntimeDirectory=brewery
+
+[Install]
+WantedBy=multi-user.target

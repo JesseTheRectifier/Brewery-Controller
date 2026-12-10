@@ -1,0 +1,15 @@
+[Unit]
+Description=Brewery control and data daemon (new system)
+Documentation=https://github.com/JesseTheRectifier/Brewery-Controller
+Conflicts=nodered.service
+Wants=brew-iod.service mosquitto.service
+After=brew-iod.service mosquitto.service network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/brewd
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

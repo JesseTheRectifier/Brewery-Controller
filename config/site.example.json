@@ -1,0 +1,138 @@
+{
+  "_comment": "Hardware map and settings for one controller (ARCHITECTURE 6.2). Copy to site.json on the controller. Values marked verify:false come from the schematic/legacy code and still need checking on the hardware.",
+  "site": "BrewSite",
+  "controller": "brewery",
+
+  "outputs": {
+    "_comment": "PCB OUT1-5: low-side MOSFETs, GPIO high = on. sysfs line = (port - 'A') * 32 + pin.",
+    "OUT1": { "header_pin": 11, "line": "PA0",  "gpio": 0,   "role": "hlt_element",    "verify": false },
+    "OUT2": { "header_pin": 7,  "line": "PG11", "gpio": 203, "role": "kettle_element", "verify": false },
+    "OUT3": { "header_pin": 19, "line": "PC0",  "gpio": 64,  "role": "rims_or_still_element", "verify": false },
+    "OUT4": { "header_pin": 15, "line": "PA3",  "gpio": 3,   "role": "spare" },
+    "OUT5": { "header_pin": 21, "line": "PC1",  "gpio": 65,  "role": "spare" }
+  },
+
+  "thermistors": {
+    "_comment": "TLA2024 ADCs (legacy code drives them as ADS1115). Beta model; offsets are calibration data (DB).",
+    "bus": "/dev/i2c-0",
+    "bias_ua": 20,
+    "gain": 10,
+    "r25_ohm": 10000,
+    "beta": 3950,
+    "channels": {
+      "T1": { "adc": "0x48", "ain": 0, "role": "mlt_temp",          "filter": 0.1 },
+      "T2": { "adc": "0x48", "ain": 1, "role": "hlt_temp",          "filter": 0.1 },
+      "T3": { "adc": "0x48", "ain": 2, "role": "rims_inlet_temp",   "filter": 0.1 },
+      "T4": { "adc": "0x48", "ain": 3, "role": "rims_outlet_temp",  "filter": 0.3 },
+      "T5": { "adc": "0x49", "ain": 0, "role": "chiller_wort_in",   "filter": 0.1 },
+      "T6": { "adc": "0x49", "ain": 1, "role": "chiller_wort_out",  "filter": 0.1 },
+      "T7": { "adc": "0x49", "ain": 2, "role": "chiller_water_in",  "filter": 0.1 },
+      "T8": { "adc": "0x49", "ain": 3, "role": "chiller_water_out", "filter": 0.1 }
+    }
+  },
+
+  "pulse_inputs": {
+    "_comment": "MSP430 at 0x4A: always read exactly 12 bytes (3 x uint32 BE). No reset command; host keeps offsets.",
+    "bus": "/dev/i2c-0",
+    "address": "0x4A",
+    "channels": {
+      "P1": { "role": "spare" },
+      "P2": { "role": "spare" },
+      "P3": { "role": "hlt_outlet_flow", "pulses_per_gal": 2038 }
+    }
+  },
+
+  "freewave": {
+    "port": "/dev/ttyUSB0",
+    "baud": 57600,
+    "unit": 1,
+    "analog_inputs": {
+      "_comment": "float32, word-swapped, 4-20 mA scaled to the given range.",
+      "still_takeoff_temp":   { "register": 30040, "channel": 5, "min": 32,  "max": 212 },
+      "dephlegmator_water_temp": { "register": 30040, "channel": 6, "min": 32, "max": 212 },
+      "mlt_level":            { "register": 30240, "channel": 5, "min": 0.5, "max": 19 }
+    },
+    "digital_inputs": {
+      "mlt_fill_valve_open":    { "register": 10404, "channel": 5, "inverted": true },
+      "mlt_fill_valve_closed":  { "register": 10404, "channel": 6, "inverted": true },
+      "vorlauf_valve_open":     { "register": 10404, "channel": 7, "inverted": true },
+      "vorlauf_valve_closed":   { "register": 10404, "channel": 8, "inverted": true },
+      "hlt_full_float":         { "register": 10604, "channel": 5 }
+    },
+    "coils": {
+      "mash_pump": 2,
+      "enclosure_fan": 10,
+      "kettle_pump": 200,
+      "hlt_fill_valve": 202,
+      "chill_water_valve": 203,
+      "mlt_fill_valve_enable": 400,
+      "mlt_fill_valve_direction": 800,
+      "vorlauf_valve_enable": 401,
+      "vorlauf_valve_direction": 801,
+      "kettle_fill_valve_open": 402,
+      "kettle_fill_valve_close": 403,
+      "hlt_pump": 600,
+      "hlt_mixer": 601,
+      "kettle_recirc_valve": 602,
+      "fermenter_fill_valve": 603,
+      "coriolis_power": { "coil": 802, "inverted": true },
+      "_spare": [3, 201, 803]
+    },
+    "valve_pulse_ms": [40, 60],
+    "valve_full_travel_s": 10
+  },
+
+  "coriolis": {
+    "_comment": "Micro Motion CMF via serial-to-Ethernet gateway (Modbus RTU over TCP). Density polynomials are calibration data.",
+    "gateway": { "host": "192.0.2.10", "port": 8899 },
+    "meters": {
+      "MMI1": { "unit": 2, "role": "mash",   "size": "1/4in" },
+      "MMI2": { "unit": 3, "role": "kettle", "size": "1/2in" }
+    }
+  },
+
+  "heaters": {
+    "elements": {
+      "hlt":    { "output": "OUT1", "watts": 5500, "pid": { "pb": 2,  "ti": 1000, "td": 20 } },
+      "kettle": { "output": "OUT2", "watts": 5500, "pid": { "pb": 2,  "ti": 6000, "td": 60 } },
+      "rims":   { "output": "OUT3", "watts": 5500, "pid": { "pb": 40, "ti": 25,   "td": 15 } }
+    },
+    "pwm_cycle_ms": 1000,
+    "budget_watts": 11000,
+    "budget_window_s": 60,
+    "priority": ["rims", "kettle", "hlt"]
+  },
+
+  "interlocks": {
+    "rims_min_flow_gpm": 0.5,
+    "rims_min_flow_hold_s": 2,
+    "rims_outlet_max_f": 200,
+    "hlt_max_f": 200,
+    "still_cutoff_f": 200,
+    "sensor_stale_s": 5,
+    "still_sensor_stale_s": 30,
+    "brewd_heartbeat_timeout_s": 5,
+    "hlt_fill_max_min": 10,
+    "chill_water_max_min": 90
+  },
+
+  "mqtt": {
+    "host": "localhost",
+    "port": 1883,
+    "site_prefix": "BrewSite",
+    "devices": {
+      "hop_dropper":   "BrewSite/BrewAndDistill/Kettle/Dennis",
+      "still_boiler":  "BrewSite/distillery/boilerTemp",
+      "still_head":    "BrewSite/distillery/headTemp",
+      "fermenter_scale": "HomeSite/fermenter/scale",
+      "co2_scale":     "HomeSite/kegerator/scale",
+      "kegerator":     "HomeSite/Serve/Kegerator/#",
+      "ispindel":      "ispindel/#"
+    }
+  },
+
+  "storage": {
+    "dir": "/var/lib/brewery",
+    "backup_keep_days": 30
+  }
+}

@@ -1,0 +1,4 @@
+# Everything in this repo is built or run on Linux: keep LF endings.
+* text=auto eol=lf
+*.png binary
+*.pdf binary

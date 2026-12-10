@@ -368,6 +368,7 @@ Brewery-Controller/
   systemd/           brew-iod.service, brewd.service, brewery-mode
   tests/             unit/, scenarios/
   legacy/node-red/   flows.json, package.json, settings.js (no credentials)
+  .github/workflows/ CI: build + tests on current gcc and on gcc 5.4 (Ubuntu 16.04 container)
   Makefile
 ```
 

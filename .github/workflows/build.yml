@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  current:
+    name: gcc (current Ubuntu) – build, unit, smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -j
+      - run: make test
+      - run: make smoke
+
+  controller-toolchain:
+    name: gcc 5.4 (Ubuntu 16.04, as on the controller) – build, unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # actions/checkout can't run inside a 16.04 container (glibc too old), so build via docker run.
+      - run: |
+          docker run --rm -v "$PWD:/src" -w /src ubuntu:16.04 sh -ec '
+            apt-get update -qq && apt-get install -y -qq gcc make >/dev/null
+            gcc --version | head -1
+            make -j BUILD=build-xenial
+            make test BUILD=build-xenial'

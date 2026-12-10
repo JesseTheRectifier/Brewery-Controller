@@ -1,0 +1,39 @@
+#!/bin/bash
+# Choose which system runs the brewery: Node-RED (flows + dashboard) or the new system
+# (brew-iod + brewd + GUI). Never both (ARCHITECTURE 9). The choice persists across reboots.
+set -euo pipefail
+
+# The new system can't drive outputs until phase 2; until then only 'legacy' and 'status' work.
+NEW_MODE_READY=0
+
+usage() { echo "usage: brewery-mode status|legacy|new" >&2; exit 2; }
+
+status() {
+    for u in nodered brew-iod brewd; do
+        printf '%-10s %-9s %s\n' "$u" "$(systemctl is-active "$u" || true)" "$(systemctl is-enabled "$u" 2>/dev/null || true)"
+    done
+}
+
+[ $# -eq 1 ] || usage
+case "$1" in
+status)
+    status ;;
+legacy)
+    [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
+    systemctl disable --now brewd brew-iod 2>/dev/null || true   # brew-iod turns outputs off on exit
+    systemctl enable --now nodered
+    status ;;
+new)
+    [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
+    if [ "$NEW_MODE_READY" != 1 ]; then
+        echo "The new system is not ready to drive the brewery yet; Node-RED left running." >&2
+        exit 1
+    fi
+    systemctl disable --now nodered
+    # Node-RED leaves outputs as they were when it stopped: force everything off first.
+    /usr/local/bin/brew-iod --outputs-off
+    systemctl enable --now brew-iod brewd
+    status ;;
+*)
+    usage ;;
+esac
