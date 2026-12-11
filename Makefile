@@ -8,17 +8,20 @@ CC       ?= gcc
 PREFIX   ?= /usr/local
 BUILD    ?= build
 
-CSTD     := -std=c11 -D_POSIX_C_SOURCE=200809L
+CSTD     := -std=c11 -D_DEFAULT_SOURCE
 WARN     := -Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Werror
 OPT      ?= -O2 -g
 CPPFLAGS += -Isrc/common -Isrc/iod -Ithird_party/cjson
 LDLIBS   += -lm
 
 COMMON   := src/common/log.c src/common/bclock.c src/common/linebuf.c src/common/ipc.c \
+            src/common/config.c \
             third_party/cjson/cJSON.c
-IOD      := src/iod/main.c src/iod/guard.c
+IOD_LIB  := src/iod/guard.c src/iod/thermistor.c src/iod/modbus.c src/iod/interlocks.c \
+            src/iod/power.c
+IOD      := src/iod/main.c $(IOD_LIB)
 BREWD    := src/brewd/main.c
-UNIT     := tests/unit/test_main.c src/iod/guard.c
+UNIT     := tests/unit/test_main.c tests/unit/test_iod.c $(IOD_LIB)
 
 obj = $(patsubst %.c,$(BUILD)/obj/%.o,$(1))
 

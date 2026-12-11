@@ -651,7 +651,7 @@ Inputs (polled every second in a chain):
 
 | Register | Type | Use |
 |---|---|---|
-| 30040 (AI base CH5–8, float32, word-swapped) | 4–20 mA | CH5 still column take-off temp, CH6 dephlegmator water temp (32–212 °F) |
+| 30040 (AI base CH5–8, float32, **high word first**; corrected 2026-12-10 from the "Convert to float" node) | 4–20 mA | CH5 still column take-off temp, CH6 dephlegmator water temp (32–212 °F) |
 | 30240 (AI EXP1 CH5–8) | 4–20 mA | CH5 **MLT level** (0.5–19), CH6–8 spare |
 | 10404 (DI EXP2 CH5–10) | DI (inverted) | MLT fill valve fully open / fully closed; HERMS (vorlauf) valve fully open / fully closed |
 | 10604 (DI EXP3 CH5–10) | DI | CH5 **HLT full float switch** |
@@ -680,7 +680,7 @@ Motorised valves are **throttled by pulsing** open/close for 40–60 ms, and clo
 
 ### Coriolis meters (Modbus RTU over TCP – serial-to-Ethernet gateway at `<gateway-ip>:8899`)
 - **MMI1 = mash meter, unit 2. MMI2 = kettle meter, unit 3.**
-- Registers 248–253: density, temperature (°F), flow rate (float32); 264: volume total. A coil
+- Registers 248–253: density, temperature (°F), flow rate (float32, **low word first** – "word-swapped"); 264: volume total. A coil
   resets the volume total.
 - Corrected gravity = density / water density(T), with an **empirical 5th-order polynomial per
   meter** (fitted from tap-water sweeps).

@@ -91,7 +91,10 @@ IPC and failure modes; two is the smallest split that achieves the safety goal.
 | Serial `/dev/ttyUSB0` 57600 8N1 | FreeWave stack, unit 1 | Same poll chain as legacy (AI 30040/30240, DI 10404/10604/10804, coil read-back), writes FC5. Valve pulse commands (40–60 ms) timed here. |
 | TCP gateway :8899 | Coriolis MMI1 (unit 2), MMI2 (unit 3) | Modbus RTU-over-TCP; registers 248–253, 264, status 244; zero/reset coils. Water-density polynomials applied in `brewd`. |
 
-Modbus via **libmodbus** (vendored, LGPL, linked dynamically or as its own shared object).
+Modbus: a **small built-in RTU master** (`src/iod/modbus.c`: FC1/2/3/4/5, CRC, one blocking
+transaction per call over a serial fd or a TCP socket). Decided in phase 1 instead of vendoring
+libmodbus: we use five function codes, it avoids an autotools build and the LGPL linking rules,
+and the framing is unit-tested.
 Thermistor maths (beta equation, calibration offsets) is done in `brew-iod`, so interlocks work on
 real temperatures; calibration data comes from config (6.3).
 
@@ -364,7 +367,7 @@ Brewery-Controller/
   src/brewd/         main, process, pid, sequencer/, recipes, inventory, batchlog, alarms,
                      mqtt, api, storage, email
   web/               index.html, js/, css/, vendor/ (preact, htm, uplot)
-  third_party/       sqlite3, cJSON, civetweb, libmodbus, mosquitto (client lib)
+  third_party/       sqlite3, cJSON, civetweb, mosquitto (client lib)
   systemd/           brew-iod.service, brewd.service, brewery-mode
   tests/             unit/, scenarios/
   legacy/node-red/   flows.json, package.json, settings.js (no credentials)
