@@ -682,6 +682,10 @@ Motorised valves are **throttled by pulsing** open/close for 40–60 ms, and clo
 - **MMI1 = mash meter, unit 2. MMI2 = kettle meter, unit 3.**
 - Registers 248–253: density, temperature (°F), flow rate (float32, **low word first** – "word-swapped"); 264: volume total. A coil
   resets the volume total.
+- **Slow replies:** measured at bring-up (2026-12-11), reads of 248–253 take 50–420 ms (median ~125–210 ms);
+  244 and 264 take ~40 ms. Node-RED's 250 ms timeout drops many of them silently (its getters pass an
+  empty message on failure). The new system waits up to 600 ms, and a missed poll only ages the
+  reading (stale after `sensor_stale_s`).
 - Corrected gravity = density / water density(T), with an **empirical 5th-order polynomial per
   meter** (fitted from tap-water sweeps).
 

@@ -85,6 +85,7 @@
   "coriolis": {
     "_comment": "Micro Motion CMF via serial-to-Ethernet gateway (Modbus RTU over TCP). Density polynomials are calibration data.",
     "gateway": { "host": "192.0.2.10", "port": 8899 },
+    "timeout_ms": 600,
     "meters": {
       "MMI1": { "unit": 2, "role": "mash",   "size": "1/4in" },
       "MMI2": { "unit": 3, "role": "kettle", "size": "1/2in" }

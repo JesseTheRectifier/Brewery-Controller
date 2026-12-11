@@ -264,7 +264,7 @@ static void parse_coriolis(struct ctx *x, const cJSON *root, struct site_config 
         str(x, gw, "host", c->cor.host, sizeof c->cor.host, NULL);
         c->cor.port = (int)num(x, gw, "port", 8899, 0);
     }
-    c->cor.timeout_ms = (int)num(x, co, "timeout_ms", 250, 0);
+    c->cor.timeout_ms = (int)num(x, co, "timeout_ms", 600, 0);   /* replies take up to ~420 ms */
     cJSON_ArrayForEach(o, obj(x, co, "meters", 1)) {
         if (is_meta(o))
             continue;
