@@ -31,7 +31,7 @@ new)
     fi
     systemctl disable --now nodered
     # Node-RED leaves outputs as they were when it stopped: force everything off first.
-    /usr/local/bin/brew-iod --outputs-off
+    /usr/local/bin/brew-iod --config /etc/brewery/site.json --outputs-off
     systemctl enable --now brew-iod brewd
     status ;;
 *)

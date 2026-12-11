@@ -6,7 +6,7 @@ DIR=$(mktemp -d)
 SOCK=$DIR/iod.sock
 trap 'kill $IOD 2>/dev/null || true; rm -rf "$DIR"' EXIT
 
-"$BIN/brew-iod" --sim --socket "$SOCK" 2>"$DIR/iod.log" &
+"$BIN/brew-iod" --sim --config config/site.example.json --socket "$SOCK" 2>"$DIR/iod.log" &
 IOD=$!
 sleep 1
 

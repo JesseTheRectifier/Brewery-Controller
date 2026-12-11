@@ -2,10 +2,18 @@
  *
  *   brewd -> iod   {"type":"hello","proto":1,"role":"brewd"}
  *                  {"type":"heartbeat","seq":N}                  every second (interlock S6)
- *                  {"type":"request",...}                        set outputs (phase 1/2)
+ *                  {"type":"request","heater":"hlt|kettle|rims","duty":0..1}
+ *                  {"type":"request","coil":"<role>","on":bool}  chill water: each "on" renews S8
+ *                  {"type":"request","coil":"<role>","pulse_ms":N}   motorised valve nudge
+ *                  {"type":"request","still_mode":bool}          OUT3 = still heater (S10)
+ *                  {"type":"request","all_off":true}
+ *                  {"type":"still_temp","f":X}                   still boiler temp from MQTT (S5)
+ *                  {"type":"sim","fault":"<target>","mode":"open|short|stale|value|dead|lost"}
  *   iod -> brewd   {"type":"hello","proto":1,"role":"brew-iod","mode":"hw|sim","read_only":bool}
- *                  {"type":"snapshot","seq":N,...}               every second
- *                  {"type":"event","event":"...",...}            interlocks, comms
+ *                  {"type":"snapshot","seq":N,...}               every second, all inputs/outputs
+ *                  {"type":"event","event":"interlock|refused","target":"...","reasons":"S1 S3"}
+ * A request blocked by an interlock is refused; an output an interlock forces off has its
+ * request dropped, so brewd must ask again once the condition has cleared.
  */
 #ifndef BREWERY_IPC_H
 #define BREWERY_IPC_H

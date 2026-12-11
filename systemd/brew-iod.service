@@ -7,7 +7,7 @@ After=local-fs.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/brew-iod
+ExecStart=/usr/local/bin/brew-iod --config /etc/brewery/site.json --watchdog /dev/watchdog
 Restart=always
 RestartSec=1
 RuntimeDirectory=brewery
