@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #define PERIOD_MS 1000
+#define GAP_MS 10
 
 static void sleep_ms(int ms)
 {
@@ -42,17 +43,25 @@ void *coriolis_thread(void *arg)
             uint8_t d1[MB_MAX_ADU], d2[MB_MAX_ADU], d3[MB_MAX_ADU];
             size_t l1 = 0, l2 = 0, l3 = 0;
             int unit = c->cor.m[m].unit, to = c->cor.timeout_ms;
+            /* GAP_MS between requests, as Node-RED's commandDelay: the gateway's
+             * serial side needs an idle gap between frames. */
             int r1 = fd >= 0 ? mb_transact(fd, unit, MB_READ_HOLDING, 248, 6, to, d1, &l1) : MB_EIO;
+            if (r1 == MB_OK) sleep_ms(GAP_MS);
             int r2 = r1 == MB_OK ? mb_transact(fd, unit, MB_READ_HOLDING, 264, 2, to, d2, &l2) : r1;
+            if (r2 == MB_OK) sleep_ms(GAP_MS);
             int r3 = r2 == MB_OK ? mb_transact(fd, unit, MB_READ_HOLDING, 244, 2, to, d3, &l3) : r2;
+            sleep_ms(GAP_MS);
             int ok = r1 == MB_OK && r2 == MB_OK && r3 == MB_OK && l1 == 12 && l2 == 4 && l3 == 4;
             int64_t t = bclock_mono_ms();
 
             pthread_mutex_lock(&img->lock);
             struct io_meter *im = &img->meter[m];
-            im->ok = ok;
-            im->density.valid = im->temp_f.valid = im->flow_gpm.valid = im->volume.valid = ok;
+            im->ok = ok;                          /* last poll; values age out via t_ms */
+            im->polls++;
+            if (!ok)
+                im->errors++;
             if (ok) {
+                im->density.valid = im->temp_f.valid = im->flow_gpm.valid = im->volume.valid = 1;
                 im->density.v = mb_float(d1, 0, 0);
                 im->temp_f.v = mb_float(d1, 2, 0);
                 im->flow_gpm.v = mb_float(d1, 4, 0);

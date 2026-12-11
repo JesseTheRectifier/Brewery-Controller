@@ -203,9 +203,13 @@ static void send_hello(void)
     send_or_drop(m);
 }
 
+/* A reading is reported only while valid and fresh; after a bus error the
+ * last value is kept (so the interlocks' staleness check rides out a dropped
+ * poll) but must not be shown as current once it is older than sensor_stale_s. */
 static void add_reading(cJSON *o, const char *key, const struct io_reading *r)
 {
-    if (r->valid && isfinite(r->v))
+    int64_t age = bclock_mono_ms() - r->t_ms;
+    if (r->valid && isfinite(r->v) && age <= (int64_t)(S.cfg.il.sensor_stale_s * 1000))
         cJSON_AddNumberToObject(o, key, r->v);
     else
         cJSON_AddNullToObject(o, key);
@@ -282,6 +286,8 @@ static void send_snapshot(void)
         add_reading(mm, "flow_gpm", &im.meter[i].flow_gpm);
         add_reading(mm, "volume", &im.meter[i].volume);
         cJSON_AddNumberToObject(mm, "status", im.meter[i].status);
+        cJSON_AddNumberToObject(mm, "polls", im.meter[i].polls);
+        cJSON_AddNumberToObject(mm, "errors", im.meter[i].errors);
     }
 
     cJSON *heaters = cJSON_AddObjectToObject(m, "heaters");

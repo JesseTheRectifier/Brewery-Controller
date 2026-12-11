@@ -107,10 +107,8 @@ static void poll_inputs(struct fw *f)
             const struct cfg_ai *a = &c->fw.ai[j];
             if (a->reg != c->fw.ai[i].reg)
                 continue;
-            if (!ok) {
-                img->ai[j].valid = 0;
-                continue;
-            }
+            if (!ok)
+                continue;                       /* keep last value; it ages out via t_ms */
             double ma = mb_float(data, (a->channel - c->fw.first_channel) * 2, 1);
             img->ai_ma[j] = ma;
             img->ai[j].v = a->min + (ma - 4.0) / 16.0 * (a->max - a->min);
@@ -134,8 +132,8 @@ static void poll_inputs(struct fw *f)
             const struct cfg_di *d = &c->fw.di[j];
             if (d->reg != c->fw.di[i].reg)
                 continue;
-            img->di[j].valid = ok;
-            if (ok) {
+            if (ok) {                           /* on error keep last value (ages out) */
+                img->di[j].valid = 1;
                 img->di[j].v = mb_bit(data, d->channel - c->fw.first_channel) ^ d->inverted;
                 img->di[j].t_ms = t;
             }

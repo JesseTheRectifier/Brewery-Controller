@@ -13,15 +13,15 @@
   },
 
   "thermistors": {
-    "_comment": "TLA2024 ADCs (legacy code drives them as ADS1115). Beta model; offsets are calibration data (DB).",
+    "_comment": "TLA2024 ADCs (legacy code drives them as ADS1115). Beta model; a channel may override beta. T1 filter and T2 beta match the legacy saved settings.",
     "bus": "/dev/i2c-0",
     "bias_ua": 20,
     "gain": 10,
     "r25_ohm": 10000,
     "beta": 3950,
     "channels": {
-      "T1": { "adc": "0x48", "ain": 0, "role": "mlt_temp",          "filter": 0.1 },
-      "T2": { "adc": "0x48", "ain": 1, "role": "hlt_temp",          "filter": 0.1 },
+      "T1": { "adc": "0x48", "ain": 0, "role": "mlt_temp",          "filter": 0.25 },
+      "T2": { "adc": "0x48", "ain": 1, "role": "hlt_temp",          "filter": 0.1, "beta": 3875 },
       "T3": { "adc": "0x48", "ain": 2, "role": "rims_inlet_temp",   "filter": 0.1 },
       "T4": { "adc": "0x48", "ain": 3, "role": "rims_outlet_temp",  "filter": 0.3 },
       "T5": { "adc": "0x49", "ain": 0, "role": "chiller_wort_in",   "filter": 0.1 },

@@ -19,7 +19,8 @@ struct io_reading {
 struct io_meter {
     struct io_reading density, temp_f, flow_gpm, volume;
     uint32_t status;
-    int ok;
+    int ok;                 /* last poll succeeded */
+    unsigned polls, errors; /* since start */
 };
 
 struct io_image {

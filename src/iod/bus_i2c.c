@@ -79,7 +79,7 @@ static void read_thermistor(int fd, const struct site_config *c, int i, struct i
     } else {
         volts = adc_raw_to_volts(raw, pga);
         ohms = therm_ohms(volts, c->therm.gain, c->therm.bias_ua);
-        f = therm_beta_f(ohms, c->therm.r25_ohm, c->therm.beta);
+        f = therm_beta_f(ohms, c->therm.r25_ohm, ch->beta);
         if (volts >= c->therm.saturation_v)
             fault = "open";                      /* op-amp saturated: open or very cold */
         else if (volts <= 0.001)
@@ -93,8 +93,8 @@ static void read_thermistor(int fd, const struct site_config *c, int i, struct i
         /* Legacy exponential filter, once per second. */
         ts->filtered = ts->have_filtered ? ch->filter * f + (1 - ch->filter) * ts->filtered : f;
         ts->have_filtered = 1;
-    } else {
-        ts->have_filtered = 0;                   /* restart the filter after a fault */
+    } else if (ok) {
+        ts->have_filtered = 0;                   /* restart the filter after a sensor fault */
     }
 
     pthread_mutex_lock(&img->lock);
@@ -105,8 +105,10 @@ static void read_thermistor(int fd, const struct site_config *c, int i, struct i
     if (valid) {
         img->temp_f[i].v = ts->filtered + ch->offset_f;
         img->temp_f[i].t_ms = bclock_mono_ms();
-    }
-    img->temp_f[i].valid = valid;
+        img->temp_f[i].valid = 1;
+    } else if (ok) {
+        img->temp_f[i].valid = 0;                /* the sensor itself is faulty */
+    }                                            /* i2c error: last value ages out */
     pthread_mutex_unlock(&img->lock);
 }
 
@@ -156,10 +158,8 @@ void *i2c_thread(void *arg)
                 read_pulses(fd, c, bx->img);
         } else {
             pthread_mutex_lock(&bx->img->lock);
-            for (int i = 0; i < c->therm.n; i++) {
-                bx->img->temp_f[i].valid = 0;
+            for (int i = 0; i < c->therm.n; i++)       /* values age out via t_ms */
                 strcpy(bx->img->temp_fault[i], "i2c");
-            }
             bx->img->pulse_valid = 0;
             pthread_mutex_unlock(&bx->img->lock);
         }

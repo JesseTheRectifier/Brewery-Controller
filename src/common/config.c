@@ -162,6 +162,7 @@ static void parse_therm(struct ctx *x, const cJSON *root, struct site_config *c)
             fail(x, "%s: ain must be 0-3", o->string);
         str(x, o, "role", d->role, sizeof d->role, NULL);
         d->filter = num(x, o, "filter", 0.1, 0);
+        d->beta = num(x, o, "beta", c->therm.beta, 0);
         d->offset_f = num(x, o, "offset_f", 0, 0);
         if (d->filter <= 0 || d->filter > 1)
             fail(x, "%s: filter must be in (0, 1]", o->string);

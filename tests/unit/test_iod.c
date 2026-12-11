@@ -258,6 +258,7 @@ void test_config(void)
     CHECK(c.n_out == 5 && c.out[2].gpio == 64);
     CHECK(c.therm.n == 8 && cfg_therm_by_role(&c, "rims_outlet_temp") == 3);
     CHECK(c.therm.ch[4].adc == 0x49 && c.therm.ch[3].filter == 0.3);
+    CHECK(c.therm.ch[0].filter == 0.25 && c.therm.ch[0].beta == 3950 && c.therm.ch[1].beta == 3875);
     CHECK(c.heat.h[HTR_RIMS].output == 2 && c.heat.h[HTR_HLT].watts == 5500);
     CHECK(c.heat.priority[0] == HTR_RIMS && c.heat.priority[2] == HTR_HLT);
     int cp = cfg_coil_by_role(&c, "coriolis_power");

@@ -197,11 +197,32 @@ def run(iod):
     iod.send(type="sim", clear=True)
     print("ok   S3 drops RIMS when T4 fails open")
 
-    # S1: mash pump stops -> RIMS off.
+    # S1: a short mash-meter dropout is ridden out; a lost meter stops RIMS once stale.
     iod.wait("T4 back", lambda s, e: s["temps"]["T4"]["f"] is not None)
     time.sleep(0.3)                                    # next interlock pass clears S3
     iod.send(type="request", heater="rims", duty=0.3)
     time.sleep(0.5)
+    iod.clear_events()
+    iod.send(type="sim", fault="mash_meter", mode="lost")
+    time.sleep(2)
+    s = iod.next_snapshot()
+    if s["heaters"]["rims"]["request"] != 0.3 or iod.events:
+        fail(f"a 2 s meter dropout should not stop RIMS: {iod.events}")
+    if s["meters"]["MMI1"]["ok"] or s["meters"]["MMI1"]["flow_gpm"] is None:
+        fail("MMI1 should show a failed poll but a still-fresh flow")
+    iod.wait("RIMS off once mash flow is stale (S1)",
+             lambda s, e: has_event(e, "interlock", "rims", "S1"), timeout=8)
+    s = iod.next_snapshot()
+    if s["meters"]["MMI1"]["flow_gpm"] is not None:
+        fail("stale mash flow should be reported as null")
+    iod.send(type="sim", clear=True)
+    iod.wait("mash flow back", lambda s, e: s["meters"]["MMI1"]["flow_gpm"] >= 0.5)
+    time.sleep(2.5)                                    # S1 hold time
+    iod.send(type="request", heater="rims", duty=0.3)
+    iod.wait("RIMS accepted again", lambda s, e: s["heaters"]["rims"]["request"] == 0.3)
+    print("ok   S1 rides out a 2 s meter dropout, stops RIMS when the meter is lost")
+
+    # S1: mash pump stops -> RIMS off.
     iod.clear_events()
     iod.send(type="request", coil="mash_pump", on=False)
     iod.wait("RIMS off on flow loss (S1)", lambda s, e: has_event(e, "interlock", "rims", "S1"))

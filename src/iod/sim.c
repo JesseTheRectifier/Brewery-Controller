@@ -261,12 +261,16 @@ void *sim_thread(void *arg)
             enum fault_mode fm = fault_for(mt[k].name, &fv);
             if (fm == F_STALE)
                 continue;
-            int ok = fm != F_LOST;
-            im->ok = ok;
-            set_reading(&im->flow_gpm, fm == F_VALUE ? fv : mt[k].gpm, now, ok);
-            set_reading(&im->temp_f, mt[k].f, now, ok);
-            set_reading(&im->density, 1.0 - (mt[k].f - 60) * 0.00012, now, ok);
-            set_reading(&im->volume, mt[k].vol, now, ok);
+            im->ok = fm != F_LOST;
+            im->polls++;
+            if (fm == F_LOST) {                 /* as the real bus: last values age out */
+                im->errors++;
+                continue;
+            }
+            set_reading(&im->flow_gpm, fm == F_VALUE ? fv : mt[k].gpm, now, 1);
+            set_reading(&im->temp_f, mt[k].f, now, 1);
+            set_reading(&im->density, 1.0 - (mt[k].f - 60) * 0.00012, now, 1);
+            set_reading(&im->volume, mt[k].vol, now, 1);
         }
 
         int fw_up = fault_for("freewave", NULL) != F_LOST;

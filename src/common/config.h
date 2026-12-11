@@ -15,7 +15,7 @@
 #define CFG_MAX_METER 2
 
 struct cfg_output { char name[8]; int gpio; char role[CFG_NAME]; };
-struct cfg_therm  { char name[4]; int adc; int ain; char role[CFG_NAME]; double filter; double offset_f; };
+struct cfg_therm  { char name[4]; int adc; int ain; char role[CFG_NAME]; double filter; double beta; double offset_f; };
 struct cfg_pulse  { char name[4]; char role[CFG_NAME]; double pulses_per_gal; };
 struct cfg_ai     { char role[CFG_NAME]; int reg; int channel; double min, max; };
 struct cfg_di     { char role[CFG_NAME]; int reg; int channel; int inverted; };
