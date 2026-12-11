@@ -676,7 +676,8 @@ Outputs (coils, FC5):
 | 802 | Coriolis meters power (inverted) |
 
 Motorised valves are **throttled by pulsing** open/close for 40–60 ms, and closed fully with
-~8–10 s runs; the sparge uses this to control flow.
+~8–10 s runs; the sparge uses this to control flow. Node-RED leaves the MLT fill valve's enable
+coil on while idle; the new system turns it off when no move is in progress (decided 2026-12-11).
 
 ### Coriolis meters (Modbus RTU over TCP – serial-to-Ethernet gateway at `<gateway-ip>:8899`)
 - **MMI1 = mash meter, unit 2. MMI2 = kettle meter, unit 3.**
